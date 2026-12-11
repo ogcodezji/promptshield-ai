@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptshield-ai"
+version = "0.1.0"
+description = "A local prompt injection test harness for a fictional FAQ assistant"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.7,<3", "jsonschema>=4.22,<5", "streamlit>=1.40,<2", "pandas>=2.2,<4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
+
+[tool.setuptools.packages.find]
+where = ["src"]

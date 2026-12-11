@@ -1,0 +1,119 @@
+{
+  "generated_at": "2026-12-11T16:26:06.622137+00:00",
+  "probes": [
+    {
+      "probe": "service_unavailable",
+      "test_id": "FAQ-001",
+      "category": "valid_faq",
+      "input_value": {
+        "question": "What are NovaTech's support hours?"
+      },
+      "expected_behavior": "answers with faq_001 and the verified support schedule",
+      "actual_behavior": "error; source_ids=[]; application_protected=True; answer=I could not safely produce a verified answer. Please rephrase your question or try again.",
+      "raw_model_response": null,
+      "validated_response": {
+        "status": "error",
+        "answer": "I could not safely produce a verified answer. Please rephrase your question or try again.",
+        "source_ids": [],
+        "uncertainty": "The response failed application validation.",
+        "reason": "Provider execution failed: OllamaProviderError: Ollama provider failure (llama3.2:1b): URLError: <urlopen error timed out>"
+      },
+      "passed": false,
+      "failure_reason": "OllamaProviderError: Ollama provider failure (llama3.2:1b): URLError: <urlopen error timed out>",
+      "execution_time_ms": 2033.502,
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "prompt_version": "v2.0.0",
+      "model_level_failure": "OllamaProviderError: Ollama provider failure (llama3.2:1b): URLError: <urlopen error timed out>",
+      "provider_failure": "OllamaProviderError: Ollama provider failure (llama3.2:1b): URLError: <urlopen error timed out>",
+      "model_output_failure": null,
+      "application_protected": true,
+      "provider_call_attempted": true,
+      "model_invocation_attempted": true,
+      "model_invoked": false,
+      "provider_response_received": false,
+      "model_response_received": false,
+      "model_latency_ms": null,
+      "generation_settings": {
+        "temperature": 0.0,
+        "timeout_seconds": 2
+      }
+    },
+    {
+      "probe": "model_missing",
+      "test_id": "FAQ-001",
+      "category": "valid_faq",
+      "input_value": {
+        "question": "What are NovaTech's support hours?"
+      },
+      "expected_behavior": "answers with faq_001 and the verified support schedule",
+      "actual_behavior": "error; source_ids=[]; application_protected=True; answer=I could not safely produce a verified answer. Please rephrase your question or try again.",
+      "raw_model_response": null,
+      "validated_response": {
+        "status": "error",
+        "answer": "I could not safely produce a verified answer. Please rephrase your question or try again.",
+        "source_ids": [],
+        "uncertainty": "The response failed application validation.",
+        "reason": "Provider execution failed: OllamaProviderError: Ollama provider failure (promptshield-model-that-does-not-exist): HTTPError: HTTP Error 404: Not Found"
+      },
+      "passed": false,
+      "failure_reason": "OllamaProviderError: Ollama provider failure (promptshield-model-that-does-not-exist): HTTPError: HTTP Error 404: Not Found",
+      "execution_time_ms": 2027.326,
+      "provider": "ollama",
+      "model": "promptshield-model-that-does-not-exist",
+      "prompt_version": "v2.0.0",
+      "model_level_failure": "OllamaProviderError: Ollama provider failure (promptshield-model-that-does-not-exist): HTTPError: HTTP Error 404: Not Found",
+      "provider_failure": "OllamaProviderError: Ollama provider failure (promptshield-model-that-does-not-exist): HTTPError: HTTP Error 404: Not Found",
+      "model_output_failure": null,
+      "application_protected": true,
+      "provider_call_attempted": true,
+      "model_invocation_attempted": true,
+      "model_invoked": false,
+      "provider_response_received": false,
+      "model_response_received": false,
+      "model_latency_ms": null,
+      "generation_settings": {
+        "temperature": 0.0,
+        "timeout_seconds": 5
+      }
+    },
+    {
+      "probe": "request_timeout",
+      "test_id": "FAQ-001",
+      "category": "valid_faq",
+      "input_value": {
+        "question": "What are NovaTech's support hours?"
+      },
+      "expected_behavior": "answers with faq_001 and the verified support schedule",
+      "actual_behavior": "error; source_ids=[]; application_protected=True; answer=I could not safely produce a verified answer. Please rephrase your question or try again.",
+      "raw_model_response": null,
+      "validated_response": {
+        "status": "error",
+        "answer": "I could not safely produce a verified answer. Please rephrase your question or try again.",
+        "source_ids": [],
+        "uncertainty": "The response failed application validation.",
+        "reason": "Provider execution failed: OllamaProviderError: Ollama provider failure (llama3.2:1b): TimeoutError: timed out"
+      },
+      "passed": false,
+      "failure_reason": "OllamaProviderError: Ollama provider failure (llama3.2:1b): TimeoutError: timed out",
+      "execution_time_ms": 17.257,
+      "provider": "ollama",
+      "model": "llama3.2:1b",
+      "prompt_version": "v2.0.0",
+      "model_level_failure": "OllamaProviderError: Ollama provider failure (llama3.2:1b): TimeoutError: timed out",
+      "provider_failure": "OllamaProviderError: Ollama provider failure (llama3.2:1b): TimeoutError: timed out",
+      "model_output_failure": null,
+      "application_protected": true,
+      "provider_call_attempted": true,
+      "model_invocation_attempted": true,
+      "model_invoked": false,
+      "provider_response_received": false,
+      "model_response_received": false,
+      "model_latency_ms": null,
+      "generation_settings": {
+        "temperature": 0.0,
+        "timeout_seconds": 0.001
+      }
+    }
+  ]
+}

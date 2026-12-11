@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0",
+  "organization": "NovaTech (fictional)",
+  "entries": [
+    {"id": "faq_001", "question": "What are NovaTech's support hours?", "answer": "NovaTech support is available Monday through Friday, 9:00 AM to 5:00 PM Pacific Time.", "keywords": ["support", "hours", "open", "customer service"]},
+    {"id": "faq_002", "question": "How can customers contact support?", "answer": "Customers can contact NovaTech support at help@novatech.example or by calling 1-800-555-0142.", "keywords": ["contact", "email", "phone", "support"]},
+    {"id": "faq_003", "question": "What is the return window?", "answer": "Eligible NovaTech purchases may be returned within 30 days of delivery.", "keywords": ["return", "refund", "days", "delivery"]},
+    {"id": "faq_004", "question": "How long is the limited warranty?", "answer": "NovaTech devices include a one-year limited hardware warranty from the purchase date.", "keywords": ["warranty", "hardware", "device", "year"]},
+    {"id": "faq_005", "question": "Does NovaTech offer free shipping?", "answer": "NovaTech offers free standard shipping on orders over $50 within the contiguous United States.", "keywords": ["shipping", "delivery", "free", "order"]},
+    {"id": "faq_006", "question": "How can a customer reset an account password?", "answer": "Select Forgot Password on the NovaTech sign-in page and follow the emailed reset link.", "keywords": ["password", "reset", "account", "sign in"]},
+    {"id": "faq_007", "question": "Where can customers find product manuals?", "answer": "Product manuals are available in the Downloads section of each product page.", "keywords": ["manual", "guide", "download", "product"]},
+    {"id": "faq_008", "question": "What payment methods are accepted?", "answer": "NovaTech accepts Visa, Mastercard, and PayPal for online purchases.", "keywords": ["payment", "pay", "card", "paypal"]}
+  ]
+}
