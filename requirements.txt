@@ -1,0 +1,2 @@
+# Install the src-layout package and its runtime dependencies from pyproject.toml.
+-e .

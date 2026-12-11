@@ -51,6 +51,19 @@ For real local model execution, install Ollama separately and pull a model throu
 
 The real-model assessment requires the Ollama service at `http://localhost:11434` and the selected model installed. A provider connection failure is recorded and does not trigger mock fallback.
 
+## Deploy on Streamlit Community Cloud
+
+The root `requirements.txt` installs this project in editable mode. That installs the `promptshield-ai` package from `src/` and its runtime dependencies declared in `pyproject.toml`, so dashboard imports resolve in the cloud environment. `requirements-lock.txt` is retained for the previously tested local environment; Community Cloud should use `requirements.txt`.
+
+1. Publish this repository to GitHub after reviewing and staging the intended files.
+2. In Streamlit Community Cloud, create an app from the repository, choose the `main` branch, and set the app file to `app.py`.
+3. Select Python 3.12 or newer in the app's advanced settings. The package requires Python 3.12+.
+4. Deploy, then open **Security Testing Lab** and explicitly choose **Deterministic mock** to run the hosted demo without Ollama. The dashboard labels this provider as mock mode and records that no AI model was invoked. Mock results are not real model results.
+
+Community Cloud runs in a separate Linux environment and cannot access Ollama installed on your personal computer at `localhost:11434`. If Ollama is unavailable, the app still loads; selecting Ollama reports the provider failure and does not switch providers. Local Ollama use remains supported when the dashboard runs on a machine with the Ollama service and selected model installed. Hosted filesystem changes and generated run reports are ephemeral and should be downloaded if they need to be retained.
+
+For deploy troubleshooting, confirm `requirements.txt` is at the repository root and that the selected Python version satisfies `pyproject.toml`. No secrets or API keys are required for the deterministic hosted demo.
+
 ## Architecture
 
 - `data/novatech_faq.json`: fictional factual source data.

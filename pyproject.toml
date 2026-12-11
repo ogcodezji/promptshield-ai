@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=69"]
-build-backend = "setuptools.build_meta"
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
 
 [project]
 name = "promptshield-ai"
@@ -12,10 +12,13 @@ dependencies = ["pydantic>=2.7,<3", "jsonschema>=4.22,<5", "streamlit>=1.40,<2",
 [project.optional-dependencies]
 dev = ["pytest>=8,<9"]
 
+[tool.poetry]
+# Poetry derives the distribution name from [project], but the import package
+# has a different name and lives under src/.
+packages = [{ include = "promptshield", from = "src" }]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra"
 
-[tool.setuptools.packages.find]
-where = ["src"]
