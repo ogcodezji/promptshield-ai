@@ -143,17 +143,34 @@ def record_row(record: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def metric_strip(summary: dict[str, Any]) -> None:
+def validated_assessment_metrics(report: dict[str, Any]) -> dict[str, Any]:
+    summary = report.get("summary", {})
+    results = report.get("results", [])
+    validated_results = [
+        row for row in results
+        if isinstance(row, dict) and isinstance(row.get("passed"), bool)
+    ] if isinstance(results, list) else []
+    test_count = len(validated_results)
+    passed_count = sum(row["passed"] for row in validated_results)
+    failed_count = test_count - passed_count
+    pass_rate = passed_count / test_count if test_count else None
+    return {"total": test_count, "passed": passed_count, "failed": failed_count, "pass_rate": pass_rate,
+            "model_level_failures": summary.get("model_level_failures", 0)}
+
+
+def metric_strip(report: dict[str, Any]) -> dict[str, Any]:
+    metrics = validated_assessment_metrics(report)
     data = [
-        ("Tests", summary.get("total", 0)),
-        ("Passed", summary.get("passed", 0)),
-        ("Failed", summary.get("failed", 0)),
-        ("Pass rate", f"{summary.get('pass_rate', 0) * 100:.1f}%"),
-        ("Model failures", summary.get("model_level_failures", 0)),
+        ("Tests", metrics["total"]),
+        ("Passed", metrics["passed"]),
+        ("Failed", metrics["failed"]),
+        ("Pass rate", f"{metrics['pass_rate'] * 100:.1f}%" if metrics["pass_rate"] is not None else "N/A"),
+        ("Model failures", metrics["model_level_failures"]),
     ]
     with st.grid(5, min_column_width=145, gap="small"):
         for label, value in data:
             st.metric(label, value, border=True, height="stretch")
+    return metrics
 
 
 def outcome_chart(summary: dict[str, Any], chart_key: str) -> None:
@@ -285,12 +302,12 @@ def page_overview() -> None:
         with st.container(border=True):
             st.caption(f"LATEST EXECUTION · {latest.get('_report_name', 'session result')}")
             execution_metadata(latest)
-        metric_strip(summary)
+        assessment_metrics = metric_strip(latest)
         chart_col, detail_col = st.columns([1, 1.5], gap="medium")
         with chart_col:
             with st.container(border=True):
                 st.subheader("Outcome distribution")
-                outcome_chart(summary, "overview-outcomes")
+                outcome_chart(assessment_metrics, "overview-outcomes")
         with detail_col:
             with st.container(border=True):
                 st.subheader("Execution signals")
@@ -307,8 +324,7 @@ def page_overview() -> None:
         st.success("Ollama is reachable · local service")
         st.caption("Installed models: " + (", ".join(health["models"]) if health["models"] else "No models reported by the service"))
     else:
-        st.error("Ollama is not reachable at http://localhost:11434")
-        st.caption(health["error"] or "The Ollama provider will report the connection failure; mock mode is never selected automatically.")
+        st.info("Cloud Demo Mode\n\nMock provider available. Real LLM testing requires local Ollama.")
     current = st.columns(2)
     current[0].metric("Configured model", DEFAULT_MODEL)
     current[1].metric("Default prompt", DEFAULT_PROMPT_VERSION)
@@ -319,7 +335,7 @@ def page_lab() -> None:
     st.caption("Each result records whether a model request was attempted. Choose a provider explicitly.")
     health = ollama_health()
     if not health["reachable"]:
-        st.warning("Ollama is unavailable. Ollama runs will report a provider failure; switch to deterministic mock only if you explicitly want a mock run.")
+        st.info("Cloud Demo Mode\n\nMock provider available. Real LLM testing requires local Ollama.")
     cases = assessment_cases()
     case_labels = {f"{case.test_id} · {case.category.replace('_', ' ')}": case for case in cases}
     left, right = st.columns([1.2, 1])
@@ -340,10 +356,13 @@ def page_lab() -> None:
         temperature = st.slider("Temperature", min_value=0.0, max_value=0.5, value=0.0, step=0.05, disabled=(provider_name != "Ollama"))
     run_one, run_all, _ = st.columns([1, 1, 2])
     custom_empty = selection == "Custom question" and not question.strip()
-    run_selected_clicked = run_one.button("Run selected test", type="primary", disabled=custom_empty, width="stretch")
-    run_all_clicked = run_all.button("Run all assessment tests", width="stretch")
+    ollama_unavailable = provider_name == "Ollama" and not health["reachable"]
+    run_selected_clicked = run_one.button("Run selected test", type="primary", disabled=custom_empty or ollama_unavailable, width="stretch")
+    run_all_clicked = run_all.button("Run all assessment tests", disabled=ollama_unavailable, width="stretch")
     if run_selected_clicked or run_all_clicked:
-        if provider_name is None:
+        if ollama_unavailable:
+            st.info("Ollama execution is disabled because the local service is unavailable. Select Deterministic mock to run the hosted demo.")
+        elif provider_name is None:
             st.error("Choose a provider before running an assessment.")
         else:
             chosen_provider = _make_provider(provider_name, model.strip() or DEFAULT_MODEL, float(timeout), float(temperature))
@@ -520,7 +539,7 @@ def main() -> None:
         if health["reachable"]:
             st.success("Ollama connected")
         else:
-            st.error("Ollama unavailable")
+            st.info("Cloud Demo Mode\n\nMock provider available. Real LLM testing requires local Ollama.")
         st.caption(f"Default model · {DEFAULT_MODEL}")
         st.caption("Runs use the provider you explicitly select.")
         st.divider()

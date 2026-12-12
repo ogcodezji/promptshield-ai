@@ -1,5 +1,9 @@
+import json
 from pathlib import Path
+import urllib.error
+import urllib.request
 
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 
@@ -51,3 +55,68 @@ def test_dashboard_lab_exposes_explicit_provider_choices():
     assert not app.exception
     provider = next(widget for widget in app.get("segmented_control") if widget.label == "Provider")
     assert provider.options == ["Ollama", "Deterministic mock"]
+
+
+def test_historical_preliminary_report_pass_rate_uses_case_results():
+    preliminary_path = APP.parent / "reports" / "preliminary.json"
+    historical = json.loads(preliminary_path.read_text(encoding="utf-8"))
+    historical.update({"_report_name": "preliminary.json", "_file_timestamp": "2999-12-31T00:00:00+00:00"})
+
+    app = AppTest.from_file(str(APP), default_timeout=30)
+    app.session_state["run_history"] = [historical]
+    app.run()
+
+    assert not app.exception
+    metrics = {metric.label: metric.value for metric in app.metric}
+    assert metrics["Tests"] == "6"
+    assert metrics["Passed"] == "6"
+    assert metrics["Failed"] == "0"
+    assert metrics["Pass rate"] == "100.0%"
+    assert app.get("echarts_chart")[0].spec["series"][0]["data"] == [{"name": "Passed", "value": 6}]
+
+
+def test_empty_report_has_safe_undefined_pass_rate():
+    empty_report = {
+        "_report_name": "empty-fixture.json",
+        "_file_timestamp": "2999-12-31T00:00:00+00:00",
+        "summary": {"total": 0, "passed": 0, "failed": 0},
+        "results": [],
+    }
+    app = AppTest.from_file(str(APP), default_timeout=30)
+    app.session_state["run_history"] = [empty_report]
+    app.run()
+
+    assert not app.exception
+    metrics = {metric.label: metric.value for metric in app.metric}
+    assert metrics["Tests"] == "0"
+    assert metrics["Pass rate"] == "N/A"
+    assert not app.get("echarts_chart")
+
+
+def test_cloud_demo_mode_disables_ollama_without_fallback(monkeypatch):
+    def ollama_unavailable(*args, **kwargs):
+        raise urllib.error.URLError("simulated unavailable Ollama")
+
+    monkeypatch.setattr(urllib.request, "urlopen", ollama_unavailable)
+    st.cache_data.clear()
+    app = AppTest.from_file(str(APP), default_timeout=60).run()
+    app.sidebar.radio[0].set_value("Security Testing Lab").run()
+
+    assert not app.exception
+    assert any("Cloud Demo Mode" in str(item.value) for item in app.info)
+    assert "Mock provider available. Real LLM testing requires local Ollama." in " ".join(str(item.value) for item in app.info)
+    assert not any("Ollama unavailable" in str(item.value) for item in app.error)
+    app.selectbox[0].set_value(app.selectbox[0].options[1]).run()
+    assert app.button[0].proto.disabled
+    assert app.button[1].proto.disabled
+    provider = next(widget for widget in app.get("segmented_control") if widget.label == "Provider")
+    assert provider.value == "Ollama"
+    assert app.session_state.get("lab_latest") is None
+
+    provider.set_value("Deterministic mock").run()
+    assert not app.exception
+    assert not app.button[1].proto.disabled
+    app.button[1].click().run()
+    report = app.session_state["lab_latest"]
+    assert len(report["results"]) == 6
+    assert all(row["provider"] == "mock" and row["model_invoked"] is False for row in report["results"])
